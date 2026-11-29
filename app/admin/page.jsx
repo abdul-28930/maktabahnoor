@@ -367,6 +367,7 @@ export default function AdminPage() {
   const [dragIdx, setDragIdx] = useState(null);
   const [reorderSaving, setReorderSaving] = useState(false);
   const [reorderType, setReorderType] = useState('books'); // 'books' | 'bundles' | 'accessories' | 'clothing'
+  const [positionInputs, setPositionInputs] = useState({});
   const [catDragIdx, setCatDragIdx] = useState(null);
   const [catReorderSaving, setCatReorderSaving] = useState(false);
   const [coupons, setCoupons]     = useState([]);
@@ -1235,6 +1236,7 @@ export default function AdminPage() {
       const sorted = [...ebooks].sort((a,b)=>(a.order ?? new Date(a.createdAt).getTime()) - (b.order ?? new Date(b.createdAt).getTime()));
       setReorderList(sorted);
     }
+    setPositionInputs({});
     setView('reorderView');
   }
   function dragDrop(dropIdx) {
@@ -1242,7 +1244,7 @@ export default function AdminPage() {
     const next = [...reorderList];
     const [moved] = next.splice(dragIdx, 1);
     next.splice(dropIdx, 0, moved);
-    setReorderList(next); setDragIdx(null);
+    setReorderList(next); setDragIdx(null); setPositionInputs({});
   }
   async function saveReorder() {
     setReorderSaving(true);
@@ -2836,12 +2838,12 @@ export default function AdminPage() {
       : 'Reorder Clothing';
 
     const hint = reorderType === 'books'
-      ? 'Drag rows to set this as "Our Order" — the default sort on the Books page. Coming soon and in-stock books display exactly where you place them. Out-of-stock books sink to the bottom on the site.'
+      ? 'Type a position number to jump an item instantly, or drag rows to reorder. This sets the "Our Order" default sort on the Books page. Coming soon and in-stock books display exactly where you place them.'
       : reorderType === 'bundles'
-      ? 'Drag rows to set the display order for combo deals on the /combos page.'
+      ? 'Type a position number to jump an item instantly, or drag rows to set the display order for combo deals on the /combos page.'
       : reorderType === 'accessories'
-      ? 'Drag rows to set the display order for accessories on the /accessories page.'
-      : 'Drag rows to set the display order for clothing on the /clothing page.';
+      ? 'Type a position number to jump an item instantly, or drag rows to set the display order for accessories on the /accessories page.'
+      : 'Type a position number to jump an item instantly, or drag rows to set the display order for clothing on the /clothing page.';
 
     return (
       <div style={{position:'relative',minHeight:'100vh',background:'#faf9f5',fontFamily:"'DM Sans',sans-serif"}}>
@@ -2871,7 +2873,41 @@ export default function AdminPage() {
                   onDrop={()=>dragDrop(i)}
                   style={{display:'flex',alignItems:'center',gap:12,padding:'12px 16px',borderBottom:i<reorderList.length-1?'1px solid rgba(27,67,50,0.06)':'none',background:dragIdx===i?'rgba(27,67,50,0.04)':'#fff',cursor:'grab'}}>
                   <span style={{color:'#c0b8b0',fontSize:16,flexShrink:0}}>⠿</span>
-                  <span style={{fontSize:11,color:'#a09890',width:22,flexShrink:0}}>{i+1}</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={reorderList.length}
+                    value={positionInputs[key] !== undefined ? positionInputs[key] : i + 1}
+                    onChange={e => setPositionInputs(prev => ({ ...prev, [key]: e.target.value }))}
+                    onBlur={e => {
+                      const newPos = parseInt(e.target.value, 10);
+                      if (!isNaN(newPos) && newPos >= 1 && newPos <= reorderList.length && newPos !== i + 1) {
+                        const next = [...reorderList];
+                        const [moved] = next.splice(i, 1);
+                        next.splice(newPos - 1, 0, moved);
+                        setReorderList(next);
+                        setPositionInputs({});
+                      } else {
+                        setPositionInputs(prev => { const p = {...prev}; delete p[key]; return p; });
+                      }
+                    }}
+                    onKeyDown={e => { if (e.key === 'Enter') e.target.blur(); }}
+                    onClick={e => e.stopPropagation()}
+                    style={{
+                      width: 44,
+                      padding: '3px 4px',
+                      border: '1.5px solid rgba(27,67,50,0.15)',
+                      borderRadius: 6,
+                      fontSize: 11,
+                      color: '#1b4332',
+                      textAlign: 'center',
+                      background: '#faf9f5',
+                      fontFamily: "'DM Sans', sans-serif",
+                      outline: 'none',
+                      flexShrink: 0,
+                      cursor: 'text',
+                    }}
+                  />
                   {imgUrl ? (
                     <img src={imgUrl} alt="" style={{width:32,height:42,objectFit:'cover',borderRadius:4,flexShrink:0}} loading="lazy"/>
                   ) : (
