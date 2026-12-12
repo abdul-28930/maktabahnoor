@@ -9,7 +9,7 @@ import { renderDescription } from '@/components/FormattedDescription';
 
 const EMPTY_BOOK = {
   title:'',author:'',translator:'',publisher:'',sku:'',language:'Arabic',category:'Aqeedah',categories:['Aqeedah'],
-  description:'',volumes:'',binding:'Hardcover',pages:'',
+  description:'',volumes:'',binding:'Hardcover',pages:'',edition:'',dimensions:'',weight:'',
   mrp:'',price:'',offerType:'',stockCount:'',
   inStock:true,comingSoon:false,visible:true,tags:[],coverUrl:'',coverThumb:'',gallery:[],
 };
@@ -1203,6 +1203,7 @@ export default function AdminPage() {
           sku:d.book.sku||'',language:d.book.language||'Arabic',
           category:cats[0]||'Aqeedah',categories:cats.length?cats:['Aqeedah'],description:d.book.description||'',
           volumes:d.book.volumes??'',binding:d.book.binding||'Hardcover',pages:d.book.pages||'',
+          edition:d.book.edition||'',dimensions:d.book.dimensions||'',weight:d.book.weight||'',
           mrp:d.book.mrp||'',price:d.book.price||'',offerType:d.book.offerType||'',
           stockCount:d.book.stockCount??'',inStock:d.book.inStock!==false,comingSoon:Boolean(d.book.comingSoon),visible:d.book.visible!==false,
           tags:d.book.tags||[],coverUrl:d.book.coverUrl||'',coverThumb:d.book.coverThumb||'',gallery:d.book.gallery||[],
@@ -1678,7 +1679,7 @@ export default function AdminPage() {
   }
 
   function exportBooksCsv() {
-    const cols = ['slug','sku','title','author','translator','publisher','category','language','binding','volumes','pages','mrp','price','offerType','stockCount','inStock','tags','coverUrl','createdAt'];
+    const cols = ['slug','sku','title','author','translator','publisher','category','language','binding','volumes','pages','edition','dimensions','weight','mrp','price','offerType','stockCount','inStock','tags','coverUrl','createdAt'];
     const esc = (v) => `"${String(v ?? '').replace(/"/g,'""')}"`;
     const rows = [cols.join(',')].concat(
       books.map(b => cols.map(c => esc(Array.isArray(b[c]) ? b[c].join('|') : b[c])).join(','))
@@ -1916,7 +1917,7 @@ export default function AdminPage() {
             <>
               <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr 1fr',gap:16,marginBottom:16}}>
                 <div><Label hint="Optional · original / MRP">Actual Price (₹)</Label><FInput type="number" value={form.mrp} onChange={e=>f('mrp',e.target.value)} placeholder="350" prefix="₹"/></div>
-                <div><Label>Sale Price (₹) *</Label><FInput type="number" value={form.price} onChange={e=>f('price',e.target.value)} placeholder="299" prefix="₹"/></div>
+                <div style={{display:'flex',flexDirection:'column',justifyContent:'space-between'}}><Label>Sale Price (₹) *</Label><FInput type="number" value={form.price} onChange={e=>f('price',e.target.value)} placeholder="299" prefix="₹"/></div>
                 <div><Label hint="Optional">Offer Type</Label>
                   <TaxonomySelect value={form.offerType} onChange={e=>f('offerType',e.target.value)} options={taxonomy.offerTypes} placeholder="None" onAddOption={v=>addTaxonomyOption('offerTypes',v)}/>
                 </div>
@@ -1956,10 +1957,15 @@ export default function AdminPage() {
               </div>
             ) : null}
           </div>
-          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:16}}>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:16,marginBottom:16}}>
             <div><Label>Binding *</Label><FSelect value={form.binding} onChange={e=>f('binding',e.target.value)} options={BINDINGS} placeholder="— Select —"/></div>
             <div><Label hint="Optional">Volumes</Label><FInput type="number" value={form.volumes} onChange={e=>f('volumes',e.target.value)}/></div>
             <div><Label hint="Optional">Pages</Label><FInput type="number" value={form.pages} onChange={e=>f('pages',e.target.value)} placeholder="480"/></div>
+          </div>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:16}}>
+            <div><Label hint="Optional">Edition</Label><FInput value={form.edition} onChange={e=>f('edition',e.target.value)} placeholder="e.g. First Edition"/></div>
+            <div><Label hint="Optional">Book Dimensions</Label><FInput value={form.dimensions} onChange={e=>f('dimensions',e.target.value)} placeholder="e.g. 24 x 17 cm"/></div>
+            <div><Label hint="Optional">Weight</Label><FInput value={form.weight} onChange={e=>f('weight',e.target.value)} placeholder="e.g. 850 g"/></div>
           </div>
         </Card>
 
@@ -2146,7 +2152,7 @@ export default function AdminPage() {
             <>
               <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:16,marginBottom:16}}>
                 <div><Label hint="Optional · original / MRP">Actual Price (₹)</Label><FInput type="number" value={ebookForm.mrp} onChange={e=>ef('mrp',e.target.value)} placeholder="350" prefix="₹"/></div>
-                <div><Label>Sale Price (₹) *</Label><FInput type="number" value={ebookForm.price} onChange={e=>ef('price',e.target.value)} placeholder="299" prefix="₹"/></div>
+                <div style={{display:'flex',flexDirection:'column',justifyContent:'space-between'}}><Label>Sale Price (₹) *</Label><FInput type="number" value={ebookForm.price} onChange={e=>ef('price',e.target.value)} placeholder="299" prefix="₹"/></div>
                 <div><Label hint="Optional">Offer Type</Label>
                   <TaxonomySelect value={ebookForm.offerType} onChange={e=>ef('offerType',e.target.value)} options={taxonomy.offerTypes} placeholder="None" onAddOption={v=>addTaxonomyOption('offerTypes',v)}/>
                 </div>

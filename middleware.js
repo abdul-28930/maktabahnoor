@@ -9,7 +9,8 @@ export function middleware(req) {
     pathname.startsWith('/admin') ||
     pathname.startsWith('/_next') ||
     pathname === '/favicon.ico' ||
-    pathname === '/logo.png'
+    pathname === '/logo.png' ||
+    pathname === '/og-logo.png'
   ) {
     return NextResponse.next();
   }

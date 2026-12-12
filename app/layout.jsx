@@ -6,7 +6,13 @@ import { CurrencyProvider } from '@/context/CurrencyContext';
 import CartDrawer from '@/components/CartDrawer';
 import Script from 'next/script';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : 'http://localhost:3000');
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -19,9 +25,10 @@ export const metadata = {
     url: SITE_URL,
     images: [
       {
-        url: `${SITE_URL}/logo.png`,
-        width: 800,
-        height: 800,
+        url: `${SITE_URL}/og-logo.png`,
+        width: 1254,
+        height: 1254,
+        type: 'image/png',
         alt: 'Maktabah An Noor',
       },
     ],
@@ -31,7 +38,7 @@ export const metadata = {
     card: 'summary',
     title: 'Maktabah An Noor — Books That Illuminate The Heart',
     description: "Spreading beneficial knowledge — Qurans, Islamic Books & Essentials. Shipping worldwide.",
-    images: [`${SITE_URL}/logo.png`],
+    images: [`${SITE_URL}/og-logo.png`],
   },
 };
 

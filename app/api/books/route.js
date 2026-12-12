@@ -100,6 +100,9 @@ export async function POST(req) {
       volumes:     data.volumes ? parseInt(data.volumes) : null,
       binding:     data.binding || '',
       pages:       parseInt(data.pages) || 0,
+      edition:     data.edition?.trim() || '',
+      dimensions:  data.dimensions?.trim() || '',
+      weight:      data.weight?.trim() || '',
       mrp:         comingSoon ? 0 : (parseFloat(data.mrp) || 0),
       price:       comingSoon ? 0 : (parseFloat(data.price) || 0),
       offerType:   comingSoon ? '' : (data.offerType || ''),
@@ -123,7 +126,8 @@ export async function POST(req) {
       : (book.coverUrl || '');
     const m = { slug, sku: book.sku, title: book.title, author: book.author, translator: book.translator, publisher: book.publisher,
                 category: book.category, categories: book.categories, language: book.language, binding: book.binding,
-                volumes: book.volumes, pages: book.pages, mrp: book.mrp, price: book.price,
+                volumes: book.volumes, pages: book.pages, edition: book.edition, dimensions: book.dimensions, weight: book.weight,
+                mrp: book.mrp, price: book.price,
                 offerType: book.offerType, stockCount, inStock: book.inStock, comingSoon, visible: book.visible, order: book.order,
                 tags: book.tags, coverUrl: metaCoverUrl, createdAt: now };
     const idx = meta.findIndex(b => b.slug === slug);
